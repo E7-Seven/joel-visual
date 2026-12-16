@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="am" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joel Visual | የዲዛይን ስራዎች ማሳያ (Design Portfolio)</title>
+    <!-- Tailwind CSS (ለውበት እና ለስልክ/ኮምፒውተር ተስማሚነት) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Ethiopic & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Ethiopic"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        neon: {
+                            cyan: '#06b6d4',
+                            purple: '#8b5cf6',
+                            pink: '#ec4899'
+                        },
+                        darkbg: '#0b0f19',
+                        darkcard: '#13192b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ለስላሳ አኒሜሽን እና የኒዮን ብርሃን ውበት */
+        .glow-border {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.15);
+        }
+        .glow-btn {
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.35);
+        }
+        .glow-btn:hover {
+            box-shadow: 0 6px 25px rgba(139, 92, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-darkbg text-gray-900 dark:text-gray-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- 1. የማሳወቂያ መልእክት (TOAST NOTIFICATION - REPLACES ALERT)                 -->
+    <!-- ===================================================================== -->
+    <div id="toast-box" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+
+    <!-- ===================================================================== -->
+    <!-- 2. መግቢያ እና አካውንት መክፈቻ ገጽ (LOGIN & SIGN UP GATEWAY)                 -->
+    <!-- ===================================================================== -->
+    <section id="auth-gateway" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+        <!-- የጀርባ ጌጣጌጥ ብርሃኖች -->
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="w-full max-w-md bg-white dark:bg-darkcard rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-800 p-6 sm:p-8 relative z-10 glow-border">
+            
+            <!-- የስቱዲዮ ሎጎ እና ስም (በኖትፓድ እዚህ ጋር መቀየር ይችላሉ) -->
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-lg mb-3">
+                    JV
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+                    JOEL VISUAL STUDIO
+                </h1>
+                <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    የዲዛይን ስራዎችን ለመመልከት ይግቡ ወይም አዲስ አካውንት ይክፈቱ
+                </p>
+            </div>
+
+            <!-- መግቢያ / አካውንት መክፈቻ መቀያየሪያ ቁልፎች -->
+            <div class="grid grid-cols-2 bg-gray-100 dark:bg-gray-900 p-1 rounded-xl mb-6">
+                <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 text-sm font-bold rounded-lg bg-white dark:bg-darkcard text-cyan-600 dark:text-cyan-400 shadow-xs transition-all">
+                    ይግቡ (Login)
+                </button>
+                <button type="button" id="tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 text-sm font-bold rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-all">
+                    አካውንት ይክፈቱ (Sign Up)
+                </button>
+            </div>
+
+            <!-- የመግቢያ ቅጽ (LOGIN FORM) -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">ኢሜል ወይም የተጠቃሚ ስም (Email / Username)</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
+                        <input type="text" id="login-email" required placeholder="ምሳሌ: abebe@gmail.com" class="w-full bg-gray-50 dark:bg-gray-900/80 border border-gray-300 dark:border-gray-700 rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:border-cyan-500 transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">የይለፍ ቃል (Password)</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-gray-50 dark:bg-gray-900/80 border border-gray-300 dark:border-gray-700 rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:border-cyan-500 transition-colors">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 text-white font-bold py-3 rounded-xl shadow-lg glow-btn transition-all text-sm">
+                    <i class="fas fa-sign-in-alt mr-2"></i> ወደ ዲዛይን ገጹ ይግቡ (Login)
+                </button>
+
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
+                    <span class="flex-shrink mx-3 text-xs text-gray-400">ወይም በፍጥነት ለማየት</span>
+                    <div class="flex-grow border-t border-gray-200 dark:border-gray-700"></div>
+                </div>
+
+                <button type="button" onclick="demoLogin()" class="w-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 font-semibold py-2.5 rounded-xl border border-gray-300 dark:border-gray-700 transition-colors text-xs sm:text-sm">
+                    <i class="fas fa-bolt text-amber-500 mr-1.5"></i> በሙከራ አካውንት በቀጥታ ይግቡ (Demo Login)
+                </button>
+            </form>
+
+            <!-- አዲስ አካውንት መክፈቻ ቅጽ (SIGN UP FORM) -->
+            <form id="signup-form" onsubmit="handleSignup(event)" class="hidden space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">ሙሉ ስም (Full Name)</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
+                        <input type="text" id="signup-name" required placeholder="ምሳሌ: አበበ ከበደ" class="w-full bg-gray-50 dark:bg-gray-900/80 border border-gray-300 dark:border-gray-700 rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:border-cyan-500 transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">ኢሜል ወይም ስልክ (Email / Username)</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
+                        <input type="text" id="signup-email" required placeholder="ምሳሌ: abebe@gmail.com" class="w-full bg-gray-50 dark:bg-gray-900/80 border border-gray-300 dark:border-gray-700 rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:border-cyan-500 transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">የይለፍ ቃል ይፍጠሩ (Create Password)</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3.5 top-3.5 text-gray-400 text-sm"></i>
+                        <input type="password" id="signup-password" required minlength="4" placeholder="ቢያንስ 4 ፊደል/ቁጥር" class="w-full bg-gray-50 dark:bg-gray-900/80 border border-gray-300 dark:border-gray-700 rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:border-cyan-500 transition-colors">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all text-sm">
+                    <i class="fas fa-user-plus mr-2"></i> አካውንት ይክፈቱ እና ይግቡ (Create Account)
+                </button>
+            </form>
+        </div>
+    </section>
+
+
+    <!-- ===================================================================== -->
+    <!-- 3. ዋናው የዲዛይን ስራዎች ማሳያ ገጽ (PORTFOLIO DASHBOARD - AFTER LOGIN)         -->
+    <!-- ===================================================================== -->
+    <div id="portfolio-dashboard" class="hidden flex-1 flex flex-col">
+        
+        <!-- የላይኛው አሰሳ አሞሌ (Top Navbar) -->
+        <header class="sticky top-0 z-30 bg-white/90 dark:bg-darkcard/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 px-4 py-3">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+                
+                <!-- ሎጎ -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center text-white font-extrabold text-lg shadow">
+                        JV
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-base sm:text-lg tracking-tight block leading-none">JOEL VISUAL</span>
+                        <span class="text-[11px] text-cyan-600 dark:text-cyan-400 font-semibold">Creative Design Studio</span>
+                    </div>
+                </div>
+
+                <!-- የፍለጋ ሳጥን (Search Bar) -->
+                <div class="hidden md:flex items-center bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-full px-4 py-2 w-80">
+                    <i class="fas fa-search text-gray-400 text-xs mr-2.5"></i>
+                    <input type="text" id="portfolio-search" oninput="renderPortfolio()" placeholder="ዲዛይን ይፈልጉ (3D, Logo, Banner)..." class="bg-transparent border-none outline-none text-xs w-full">
+                </div>
+
+                <!-- የቀኝ ቁልፎች (Add Design, Theme, User, Logout) -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="openAddModal()" class="bg-cyan-500 hover:bg-cyan-600 text-white text-xs sm:text-sm font-bold px-3 sm:px-4 py-2 rounded-xl shadow flex items-center gap-1.5 transition-colors">
+                        <i class="fas fa-plus"></i>
+                        <span class="hidden sm:inline">አዲስ ዲዛይን ጨምር</span>
+                        <span class="sm:hidden">ጨምር</span>
+                    </button>
+
+                    <!-- ቀን/ማታ መቀየሪያ -->
+                    <button onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center transition-colors" title="ገጽታ ቀይር">
+                        <i id="theme-icon" class="fas fa-sun text-amber-400"></i>
+                    </button>
+
+                    <!-- የገባው ተጠቃሚ ስም -->
+                    <div class="hidden lg:flex items-center gap-2 bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-xl border border-gray-200 dark:border-gray-700">
+                        <div class="w-6 h-6 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center" id="user-initial">U</div>
+                        <span id="logged-user-name" class="text-xs font-semibold truncate max-w-[110px]">ተጠቃሚ</span>
+                    </div>
+
+                    <!-- መውጫ ቁልፍ (Logout) -->
+                    <button onclick="handleLogout()" class="bg-red-500/10 hover:bg-red-500 text-red-600 dark:text-red-400 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5" title="ውጣ">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden sm:inline">ውጣ (Logout)</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- የመግቢያ መልእክት እና የስራ መግለጫ (HERO SECTION) -->
+        <!-- *** ማሳሰቢያ፡ በኖትፓድ ይህንን ጽሑፍ እና ስልክ ቁጥር ወደራስዎ መቀየር ይችላሉ *** -->
+        <section class="relative py-10 sm:py-14 px-4 border-b border-gray-200 dark:border-gray-800 overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-600/10 pointer-events-none"></div>
+            <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 relative z-10">
+                <div class="max-w-2xl text-center lg:text-left">
+                    <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 text-xs font-bold mb-3 border border-cyan-500/20">
+                        ✨ እንኳን ወደ የዲዛይን ማህደሬ በደህና መጡ!
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                        የፈጠራ ዲዛይን፣ <span class="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">3D Signage</span> እና ቪዲዮ ኤዲቲንግ ስራዎች
+                    </h1>
+                    <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300 mt-4 leading-relaxed">
+                        በዚህ ፕላትፎርም ላይ የሰራኋቸውን ዘመናዊ የ3D ማስታወቂያዎች (Signage)፣ የድርጅት ሎጎዎች (Branding)፣ ባነሮች እና የቪዲዮ ኤዲቲንግ ስራዎችን በዝርዝር መመልከት ይችላሉ። ለስራ ትዕዛዝ ከታች ባለው አድራሻ ያግኙኝ።
+                    </p>
+                    
+                    <!-- የመገናኛ አድራሻዎች (በኖትፓድ የራስዎን ስልክ እና ቴሌግራም እዚህ ያስገቡ) -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 mt-6">
+                        <a href="tel:+251900000000" class="bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow hover:opacity-90 transition-opacity flex items-center gap-2">
+                            <i class="fas fa-phone-alt text-cyan-500"></i> +251 911 00 00 00
+                        </a>
+                        <a href="https://t.me/" target="_blank" class="bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow transition-colors flex items-center gap-2">
+                            <i class="fab fa-telegram-plane"></i> በቴሌግራም ያናግሩኝ
+                        </a>
+                    </div>
+                </div>
+
+                <!-- አጭር መረጃ (Stats Cards) -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-4 w-full lg:w-auto">
+                    <div class="bg-white dark:bg-darkcard p-4 sm:p-5 rounded-2xl border border-gray-200 dark:border-gray-800 text-center shadow-sm">
+                        <p class="text-2xl sm:text-3xl font-extrabold text-cyan-500" id="stat-total-projects">6+</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">የተጠናቀቁ ስራዎች</p>
+                    </div>
+                    <div class="bg-white dark:bg-darkcard p-4 sm:p-5 rounded-2xl border border-gray-200 dark:border-gray-800 text-center shadow-sm">
+                        <p class="text-2xl sm:text-3xl font-extrabold text-purple-500">100%</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">የደንበኞች እርካታ</p>
+                    </div>
+                    <div class="bg-white dark:bg-darkcard p-4 sm:p-5 rounded-2xl border border-gray-200 dark:border-gray-800 text-center shadow-sm">
+                        <p class="text-2xl sm:text-3xl font-extrabold text-pink-500">4K/3D</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">ከፍተኛ ጥራት</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ዋናው የዲዛይን ጋለሪ ክፍል (PORTFOLIO GALLERY) -->
+        <main class="max-w-7xl mx-auto w-full px-4 py-8 flex-1">
+            
+            <!-- የስልክ መፈለጊያ -->
+            <div class="md:hidden mb-4">
+                <input type="text" id="mobile-portfolio-search" oninput="document.getElementById('portfolio-search').value = this.value; renderPortfolio();" placeholder="ዲዛይን ይፈልጉ..." class="w-full bg-white dark:bg-darkcard border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm outline-none">
+            </div>
+
+            <!-- የዲዛይን አይነት መምረጫ (Category Filter Tabs) -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
+                <button onclick="setCategory('all')" class="cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-white shadow transition-all shrink-0" data-cat="all">
+                    ሁሉም ስራዎች (All)
+                </button>
+                <button onclick="setCategory('3D Signage')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-darkcard text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-800 hover:border-cyan-500 transition-all shrink-0" data-cat="3D Signage">
+                    3D Signage (ማስታወቂያዎች)
+                </button>
+                <button onclick="setCategory('Logo & Branding')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-darkcard text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-800 hover:border-cyan-500 transition-all shrink-0" data-cat="Logo & Branding">
+                    ሎጎ እና ብራንዲንግ (Branding)
+                </button>
+                <button onclick="setCategory('Print & Banner')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-darkcard text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-800 hover:border-cyan-500 transition-all shrink-0" data-cat="Print & Banner">
+                    ባነር እና ህትመት (Print)
+                </button>
+                <button onclick="setCategory('Video Editing')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-darkcard text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-800 hover:border-cyan-500 transition-all shrink-0" data-cat="Video Editing">
+                    ቪዲዮ ኤዲቲንግ (Video)
+                </button>
+            </div>
+
+            <!-- የዲዛይን ካርዶች መደርደሪያ (Grid) -->
+            <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- በ JavaScript ይሞላል -->
+            </div>
+        </main>
+
+        <!-- የግርጌ ማስታወሻ (Footer) -->
+        <footer class="border-t border-gray-200 dark:border-gray-800 py-6 px-4 text-center text-xs text-gray-500 dark:text-gray-400">
+            <p>© 2026 Joel Visual Creative Studio. ሁሉም መብቶች የተጠበቁ ናቸው።</p>
+        </footer>
+    </div>
+
+
+    <!-- ===================================================================== -->
+    <!-- 4. ዲዛይኑን በሙሉ እይታ ማሳያ መስኮት (DESIGN PREVIEW MODAL)                    -->
+    <!-- ===================================================================== -->
+    <div id="preview-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
+        <div class="bg-white dark:bg-darkcard w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl border border-gray-200 dark:border-gray-700 animate-fade-in">
+            <div class="relative bg-gray-900">
+                <img id="modal-img" src="" alt="Design Preview" class="w-full max-h-[60vh] object-contain mx-auto">
+                <button onclick="closePreviewModal()" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span id="modal-category" class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">Category</span>
+                    <span id="modal-software" class="text-xs text-gray-500 dark:text-gray-400"><i class="fas fa-tools mr-1"></i> Software</span>
+                </div>
+                <h2 id="modal-title" class="text-xl sm:text-2xl font-extrabold mt-1">የዲዛይን ርዕስ</h2>
+                <p id="modal-desc" class="text-sm text-gray-600 dark:text-gray-300 mt-2 leading-relaxed">ዝርዝር መግለጫ...</p>
+                
+                <div class="mt-6 pt-4 border-t border-gray-200 dark:border-gray-800 flex items-center justify-between">
+                    <button id="modal-like-btn" onclick="" class="flex items-center gap-2 text-sm font-bold text-pink-500 hover:scale-105 transition-transform">
+                        <i class="fas fa-heart"></i> <span id="modal-likes-count">0</span> ሰዎች ወደውታል
+                    </button>
+                    <button onclick="closePreviewModal()" class="bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 px-5 py-2 rounded-xl text-xs font-bold transition-colors">
+                        ዝጋ (Close)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ===================================================================== -->
+    <!-- 5. አዲስ ዲዛይን መጨመሪያ መስኮት (ADD NEW DESIGN MODAL)                      -->
+    <!-- ===================================================================== -->
+    <div id="add-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
+        <div class="bg-white dark:bg-darkcard w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-gray-800 mb-4">
+                <h3 class="text-lg font-extrabold"><i class="fas fa-plus-circle text-cyan-500 mr-2"></i>አዲስ የዲዛይን ስራ ጨምር</h3>
+                <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAddDesign(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold mb-1">የዲዛይኑ ርዕስ (Title)</label>
+                    <input type="text" id="new-design-title" required placeholder="ምሳሌ: የአቢሲኒያ ካፌ 3D ቦርድ" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-cyan-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">ምድብ (Category)</label>
+                        <select id="new-design-category" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-cyan-500">
+                            <option value="3D Signage">3D Signage</option>
+                            <option value="Logo & Branding">Logo & Branding</option>
+                            <option value="Print & Banner">Print & Banner</option>
+                            <option value="Video Editing">Video Editing</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">የተሰራበት ሶፍትዌር</label>
+                        <input type="text" id="new-design-software" placeholder="ምሳሌ: Blender, Photoshop" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold mb-1">የፎቶ ሊንክ ወይም የፋይል ስም (Image URL / Local File)</label>
+                    <input type="text" id="new-design-image" placeholder="ምሳሌ: my-design.jpg ወይም https://..." class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-cyan-500">
+                    <p class="text-[11px] text-gray-400 mt-1">ማሳሰቢያ፡ ፎቶው ከዚህ HTML ፋይል ጋር አንድ ፎልደር ውስጥ ካለ የፎቶውን ስም ብቻ (ምሳሌ: logo1.jpg) ይጻፉ።</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold mb-1">አጭር መግለጫ (Description)</label>
+                    <textarea id="new-design-desc" rows="2" required placeholder="ስለ ዲዛይኑ አጭር ማብራሪያ ይጻፉ..." class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-cyan-500"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-200 dark:bg-gray-800">ሰርዝ</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-600 text-white shadow">ዲዛይኑን መዝግብ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ===================================================================== -->
+    <!-- 6. JAVASCRIPT ኮድ (በኖትፓድ በቀላሉ የዲዛይን ዝርዝር መቀየሪያ ቦታ)                   -->
+    <!-- ===================================================================== -->
+    <script>
+        /* ==========================================================================
+           *** በኖትፓድ (NOTEPAD) የራስዎን ዲዛይኖች እዚህ ጋር መቀየር እና መጨመር ይችላሉ! ***
+           image: የሚለው ጋር ከዚህ HTML ፋይል ጋር አንድ ፎልደር ውስጥ ያስቀመጡትን ፎቶ ስም 
+           (ለምሳሌ: "design1.jpg") ወይም የኢንተርኔት ሊንክ ማስገባት ይችላሉ።
+           ========================================================================== */
+        const INITIAL_DESIGNS = [
+            {
+                id: 1,
+                title: "የአዲስ አበባ 3D የብርሃን ማስታወቂያ (3D LED Signage)",
+                category: "3D Signage",
+                software: "Blender 3D & Illustrator",
+                image: "https://images.unsplash.com/photo-1563089145-599997674d42?w=800&q=80",
+                description: "ለዘመናዊ ህንጻ እና ካፌ የተሰራ ባለ 3D የብርሃን ምልክት (Illuminated Acrylic & Metal 3D Signage) ዲዛይን።",
+                likes: 34,
+                liked: false
+            },
+            {
+                id: 2,
+                title: "የሀበሻ ቡና ኤክስፖርት ሎጎ እና ብራንዲንግ",
+                category: "Logo & Branding",
+                software: "Adobe Illustrator",
+                image: "https://images.unsplash.com/photo-1626785774573-4b799315345d?w=800&q=80",
+                description: "ለኢትዮጵያ ቡና ላኪ ድርጅት የተዘጋጀ ሙሉ የሎጎ፣ የቢዝነስ ካርድ እና የማሸጊያ (Branding) ዲዛይን።",
+                likes: 51,
+                liked: true
+            },
+            {
+                id: 3,
+                title: "የኮንሰርት እና ኢቨንት ማስተዋወቂያ ፖስተር (Event Banner)",
+                category: "Print & Banner",
+                software: "Adobe Photoshop",
+                image: "https://images.unsplash.com/photo-1558655146-d09347e92766?w=800&q=80",
+                description: "ለትልቅ የሙዚቃ ዝግጅት የተሰራ ከፍተኛ ጥራት ያለው የማህበራዊ ሚዲያ እና የህትመት ባነር።",
+                likes: 28,
+                liked: false
+            },
+            {
+                id: 4,
+                title: "የንግድ ማስታወቂያ ቪዲዮ ኤዲቲንግ (Commercial Promo)",
+                category: "Video Editing",
+                software: "Premiere Pro & After Effects",
+                image: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&q=80",
+                description: "በ4K ጥራት እና በሞሽን ግራፊክስ (Motion Graphics) የታጀበ የቴሌቪዥን እና የቲክቶክ ማስታወቂያ ቪዲዮ።",
+                likes: 45,
+                liked: false
+            },
+            {
+                id: 5,
+                title: "የሆቴል እና ሪዞርት 3D መግቢያ ቦርድ (3D Monument Sign)",
+                category: "3D Signage",
+                software: "3ds Max & V-Ray",
+                image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&q=80",
+                description: "ለሪዞርት መግቢያ በር የተሰራ ባለ 3D የድንጋይ እና የብረት ቅንብር የስም ሰሌዳ ሞዴል።",
+                likes: 39,
+                liked: false
+            },
+            {
+                id: 6,
+                title: "የቴክኖሎጂ ስታርትአፕ አርማ (Modern Tech Logo)",
+                category: "Logo & Branding",
+                software: "Adobe Illustrator",
+                image: "https://images.unsplash.com/photo-1634942537034-2531766767d1?w=800&q=80",
+                description: "ለሶፍትዌር አበልጻጊ ኩባንያ የተሰራ ቀላል፣ ዘመናዊ እና ሳቢ የሆነ የድርጅት ሎጎ።",
+                likes: 62,
+                liked: false
+            }
+        ];
+
+        // --- የመተግበሪያው ተለዋዋጮች (State) ---
+        let designs = [];
+        let currentCategory = 'all';
+        let currentUser = null;
+
+        // --- ገጹ ሲከፈት የሚሰራ (Initialization) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. የተቀመጡ ዲዛይኖችን ከ LocalStorage ማምጣት ወይም የመጀመሪያዎቹን መጠቀም
+            const savedDesigns = localStorage.getItem('jv_designs_v1');
+            if (savedDesigns) {
+                designs = JSON.parse(savedDesigns);
+            } else {
+                designs = [...INITIAL_DESIGNS];
+                localStorage.setItem('jv_designs_v1', JSON.stringify(designs));
+            }
+
+            // 2. ተጠቃሚው ቀድሞ Login አድርጎ ከነበረ በቀጥታ ወደ ዲዛይን ገጹ ማስገባት
+            const savedSession = localStorage.getItem('jv_active_user');
+            if (savedSession) {
+                currentUser = JSON.parse(savedSession);
+                showDashboard();
+            } else {
+                showAuthGateway();
+            }
+        });
+
+        // --- ማሳወቂያ መልእክት (Toast Notification) ---
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-red-600' : 'bg-gray-900 dark:bg-cyan-600';
+            el.className = `${bg} text-white px-5 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-300 opacity-0 -translate-y-2`;
+            el.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> <span>${msg}</span>`;
+            box.appendChild(el);
+
+            requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        // --- LOGIN እና SIGN UP መቀያየሪያ ---
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabSignup = document.getElementById('tab-signup');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+                tabLogin.className = 'py-2.5 text-sm font-bold rounded-lg bg-white dark:bg-darkcard text-cyan-600 dark:text-cyan-400 shadow-xs transition-all';
+                tabSignup.className = 'py-2.5 text-sm font-bold rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-all';
+            } else {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                tabSignup.className = 'py-2.5 text-sm font-bold rounded-lg bg-white dark:bg-darkcard text-purple-600 dark:text-purple-400 shadow-xs transition-all';
+                tabLogin.className = 'py-2.5 text-sm font-bold rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-all';
+            }
+        }
+
+        // --- አዲስ አካውንት መክፈቻ (SIGN UP) ---
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const password = document.getElementById('signup-password').value;
+
+            const users = JSON.parse(localStorage.getItem('jv_users_db') || '[]');
+            if (users.some(u => u.email === email)) {
+                showToast('ይህ ኢሜል/ስም ቀድሞ ተመዝግቧል! እባክዎ ይግቡ (Login)', 'error');
+                switchAuthTab('login');
+                return;
+            }
+
+            const newUser = { name, email, password };
+            users.push(newUser);
+            localStorage.setItem('jv_users_db', JSON.stringify(users));
+
+            // ወዲያውኑ Login እንዲያደርግ
+            currentUser = { name, email };
+            localStorage.setItem('jv_active_user', JSON.stringify(currentUser));
+            showToast(`እንኳን ደህና መጡ ${name}! አካውንትዎ ተከፍቷል።`);
+            showDashboard();
+        }
+
+        // --- መግቢያ (LOGIN) ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const users = JSON.parse(localStorage.getItem('jv_users_db') || '[]');
+            const foundUser = users.find(u => u.email === email && u.password === password);
+
+            if (!foundUser) {
+                showToast('የተሳሳተ ኢሜል ወይም የይለፍ ቃል! አዲስ ከሆኑ መጀመሪያ አካውንት ይክፈቱ።', 'error');
+                return;
+            }
+
+            currentUser = { name: foundUser.name, email: foundUser.email };
+            localStorage.setItem('jv_active_user', JSON.stringify(currentUser));
+            showToast(`እንኳን በደህና ተመለሱ ${foundUser.name}!`);
+            showDashboard();
+        }
+
+        // --- በሙከራ መግቢያ (DEMO LOGIN) ---
+        function demoLogin() {
+            currentUser = { name: 'እንግዳ ተመልካች (Guest)', email: 'guest@joelvisual.com' };
+            localStorage.setItem('jv_active_user', JSON.stringify(currentUser));
+            showToast('በሙከራ አካውንት ገብተዋል!');
+            showDashboard();
+        }
+
+        // --- መውጫ (LOGOUT) ---
+        function handleLogout() {
+            localStorage.removeItem('jv_active_user');
+            currentUser = null;
+            showToast('ከአካውንትዎ ወጥተዋል');
+            showAuthGateway();
+        }
+
+        function showAuthGateway() {
+            document.getElementById('auth-gateway').classList.remove('hidden');
+            document.getElementById('portfolio-dashboard').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('auth-gateway').classList.add('hidden');
+            document.getElementById('portfolio-dashboard').classList.remove('hidden');
+            
+            if (currentUser) {
+                document.getElementById('logged-user-name').textContent = currentUser.name;
+                document.getElementById('user-initial').textContent = currentUser.name.charAt(0).toUpperCase();
+            }
+            renderPortfolio();
+        }
+
+        // --- ቀን/ማታ ገጽታ መቀየሪያ ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.className = 'fas fa-moon text-gray-700';
+            } else {
+                html.classList.add('dark');
+                icon.className = 'fas fa-sun text-amber-400';
+            }
+        }
+
+        // --- የዲዛይን ምድብ መምረጫ ---
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-white shadow transition-all shrink-0';
+                } else {
+                    btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-darkcard text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-800 hover:border-cyan-500 transition-all shrink-0';
+                }
+            });
+            renderPortfolio();
+        }
+
+        // --- ዲዛይኖችን በስክሪን ላይ መደርደር ---
+        function renderPortfolio() {
+            const grid = document.getElementById('portfolio-grid');
+            const searchQuery = (document.getElementById('portfolio-search')?.value || '').toLowerCase();
+            document.getElementById('stat-total-projects').textContent = designs.length + '+';
+
+            const filtered = designs.filter(item => {
+                const matchCat = currentCategory === 'all' || item.category === currentCategory;
+                const matchSearch = item.title.toLowerCase().includes(searchQuery) || 
+                                    item.description.toLowerCase().includes(searchQuery) ||
+                                    item.category.toLowerCase().includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-gray-500 dark:text-gray-400 bg-white dark:bg-darkcard rounded-3xl border border-gray-200 dark:border-gray-800">
+                        <i class="fas fa-folder-open text-4xl mb-3 opacity-40"></i>
+                        <p class="font-bold">ምንም የሚመሳሰል ዲዛይን አልተገኘም</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(design => `
+                <article class="bg-white dark:bg-darkcard rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group">
+                    <!-- የዲዛይኑ ምስል -->
+                    <div onclick="openPreviewModal(${design.id})" class="relative h-56 bg-gray-900 overflow-hidden cursor-pointer">
+                        <img src="${design.image}" onerror="this.src='https://placehold.co/600x400/13192b/06b6d4?text=${encodeURIComponent(design.title)}'" alt="${design.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <span class="text-white text-xs font-bold flex items-center gap-1.5">
+                                <i class="fas fa-expand-alt"></i> በሙሉ እይታ ይመልከቱ
+                            </span>
+                        </div>
+                        <span class="absolute top-3 left-3 bg-black/70 backdrop-blur-xs text-cyan-400 text-[11px] font-bold px-3 py-1 rounded-full border border-cyan-500/30">
+                            ${design.category}
+                        </span>
+                    </div>
+
+                    <!-- የዲዛይኑ ዝርዝር -->
+                    <div class="p-5 flex-1 flex flex-col">
+                        <h3 onclick="openPreviewModal(${design.id})" class="font-extrabold text-base sm:text-lg leading-snug hover:text-cyan-500 cursor-pointer transition-colors">
+                            ${design.title}
+                        </h3>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            <i class="fas fa-layer-group mr-1 text-purple-500"></i> ${design.software || 'Graphic Design'}
+                        </p>
+                        <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-2.5 line-clamp-2 flex-1">
+                            ${design.description}
+                        </p>
+
+                        <!-- የታችኛው ቁልፎች (Like & View) -->
+                        <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                            <button onclick="toggleLike(${design.id})" class="flex items-center gap-1.5 text-xs font-bold ${design.liked ? 'text-pink-500' : 'text-gray-500 dark:text-gray-400 hover:text-pink-500'} transition-colors">
+                                <i class="${design.liked ? 'fas' : 'far'} fa-heart text-base"></i>
+                                <span>${design.likes}</span>
+                            </button>
+
+                            <button onclick="openPreviewModal(${design.id})" class="text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1">
+                                <span>ዝርዝር እይ</span>
+                                <i class="fas fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // --- ውደድ (LIKE) ---
+        function toggleLike(id) {
+            const item = designs.find(d => d.id === id);
+            if (!item) return;
+            item.liked = !item.liked;
+            item.likes += item.liked ? 1 : -1;
+            localStorage.setItem('jv_designs_v1', JSON.stringify(designs));
+            renderPortfolio();
+        }
+
+        // --- ሙሉ እይታ መስኮት (PREVIEW MODAL) ---
+        function openPreviewModal(id) {
+            const item = designs.find(d => d.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-img').src = item.image;
+            document.getElementById('modal-category').textContent = item.category;
+            document.getElementById('modal-software').innerHTML = `<i class="fas fa-tools mr-1"></i> ${item.software || 'Design Studio'}`;
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-desc').textContent = item.description;
+            document.getElementById('modal-likes-count').textContent = item.likes;
+
+            document.getElementById('modal-like-btn').onclick = () => {
+                toggleLike(id);
+                document.getElementById('modal-likes-count').textContent = item.likes;
+            };
+
+            document.getElementById('preview-modal').classList.remove('hidden');
+        }
+
+        function closePreviewModal() {
+            document.getElementById('preview-modal').classList.add('hidden');
+        }
+
+        // --- አዲስ ዲዛይን መጨመሪያ (ADD NEW DESIGN) ---
+        function openAddModal() {
+            document.getElementById('add-modal').classList.remove('hidden');
+        }
+
+        function closeAddModal() {
+            document.getElementById('add-modal').classList.add('hidden');
+        }
+
+        function handleAddDesign(e) {
+            e.preventDefault();
+            const title = document.getElementById('new-design-title').value.trim();
+            const category = document.getElementById('new-design-category').value;
+            const software = document.getElementById('new-design-software').value.trim() || 'Creative Suite';
+            const imageInput = document.getElementById('new-design-image').value.trim();
+            const description = document.getElementById('new-design-desc').value.trim();
+
+            const newItem = {
+                id: Date.now(),
+                title,
+                category,
+                software,
+                image: imageInput || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&q=80',
+                description,
+                likes: 1,
+                liked: true
+            };
+
+            designs.unshift(newItem);
+            localStorage.setItem('jv_designs_v1', JSON.stringify(designs));
+            
+            e.target.reset();
+            closeAddModal();
+            renderPortfolio();
+            showToast('አዲሱ የዲዛይን ስራዎ በተሳካ ሁኔታ ተጨምሯል! 🎉');
+        }
+    </script>
+</body>
+</html>
